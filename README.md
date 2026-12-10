@@ -20,7 +20,7 @@ A mod DLL (`better_skybox.dll`) for the mod loader of Masters of Albion (the pro
 Requirements: Visual Studio with the C++ tools, and the vcpkg checkout of Masters of Albion Reforged.
 
 ```bat
-git -c protocol.file.allow=always submodule update --init
+git submodule update --init
 tools\preset.bat x64-release
 ```
 
