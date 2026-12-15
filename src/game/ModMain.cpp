@@ -113,9 +113,12 @@ void Apply(SkyModState& state, const SkyboxSettings& next)
 {
 	const auto previous = state.live;
 	const auto change = CompareSkyboxSettings(previous, next);
-	for (const auto& name : change.restartOnly)
+	if (state.started)
 	{
-		spdlog::warn("sky mod: '{}' changed; the change works after a restart of the game", name);
+		for (const auto& name : change.restartOnly)
+		{
+			spdlog::warn("sky mod: '{}' changed; the change works after a restart of the game", name);
+		}
 	}
 	state.requested = next;
 	state.live = state.started ? LiveSkyboxSettings(previous, next) : next;
@@ -242,23 +245,23 @@ void RegisterQueries(SkyModState& state)
 		                   return nlohmann::json {{"skyboxSwapped", *result}};
 	                   }) &&
 	     ok;
-	ok = host.AddQuery("sky.debug",
-	                   "A test mode of the moon shader (moon, 0 to 5), a scale of the moon brightness (moonBrightness, 0 "
-	                   "to 4) and a restart of the moon renderer (restartRenderer). For tests only.",
-	                   [&state](const nlohmann::json& params) {
-		                   auto& sky = SkyOf(state);
-		                   const auto mode = std::clamp(params.value("moon", 0), 0, 5);
-		                   const auto restart = params.value("restartRenderer", false);
-		                   const auto brightness = std::clamp(params.value("moonBrightness", 1.0), 0.0, 4.0);
-		                   sky.SetMoonDebug(mode);
-		                   sky.SetMoonBrightnessScale(static_cast<float>(brightness));
-		                   if (restart)
-		                   {
-			                   sky.RestartMoonRenderer();
-		                   }
-		                   return nlohmann::json {
-		                       {"moonDebug", mode}, {"restartRenderer", restart}, {"moonBrightness", brightness}};
-	                   }) &&
+	ok = host.AddQuery(
+	         "sky.debug",
+	         "A test mode of the moon shader (moon, 0 to 5), a scale of the moon brightness (moonBrightness, 0 "
+	         "to 4) and a restart of the moon renderer (restartRenderer). For tests only.",
+	         [&state](const nlohmann::json& params) {
+		         auto& sky = SkyOf(state);
+		         const auto mode = std::clamp(params.value("moon", 0), 0, 5);
+		         const auto restart = params.value("restartRenderer", false);
+		         const auto brightness = std::clamp(params.value("moonBrightness", 1.0), 0.0, 4.0);
+		         sky.SetMoonDebug(mode);
+		         sky.SetMoonBrightnessScale(static_cast<float>(brightness));
+		         if (restart)
+		         {
+			         sky.RestartMoonRenderer();
+		         }
+		         return nlohmann::json {{"moonDebug", mode}, {"restartRenderer", restart}, {"moonBrightness", brightness}};
+	         }) &&
 	     ok;
 	ok = host.AddQuery("sky.theme",
 	                   "A test theme of the sky (theme, -1 to 1, or null for the theme of the settings), and snap to "
