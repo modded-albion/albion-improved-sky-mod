@@ -37,7 +37,7 @@ namespace moa_mod::sky
 
 namespace
 {
-constexpr const char* k_ModVersion = "0.1.0";
+constexpr const char* k_ModVersion = MOA_MOD_VERSION;
 
 const sdk::MethodRef k_SkyUpdate {.space = "", .className = "Marcos_Procedural_Sky", .method = "Update", .parameterTypes = {}};
 
